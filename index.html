@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ツール</title>
+<style>
+/* --- 元のスタイルを完全継承 --- */
+:root {
+  --primary-blue: #2563eb;
+  --bg-main: #e2e8f0;
+  --text-main: #334155;
+  --text-sub: #94a3b8;
+  --danger-red: #ef4444;
+  --success-green: #16a34a;
+  --warning-orange: #f59e0b;
+}
+
+body {
+  font-family: "Inter", "Hiragino Sans", "Meiryo", sans-serif;
+  background-color: var(--bg-main);
+  margin: 0; padding: 0;
+}
+
+.main-wrapper {
+  max-width: 900px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-tabs {
+  display: flex; background: white; padding: 10px; gap: 10px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100;
+}
+.nav-btn {
+  flex: 1; padding: 12px; border: none; border-radius: 8px;
+  background: #f1f5f9; color: var(--text-sub); font-weight: bold; cursor: pointer;
+  font-size: 0.85rem;
+}
+.nav-btn.active { background: var(--primary-blue); color: white; }
+
+.page { display: none; padding: 20px; flex-grow: 1; padding-bottom: 80px; }
+.page.active { display: block; }
+
+.manual-nav { display: flex; gap: 10px; margin-bottom: 20px; }
+.sub-btn {
+  flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+  background: white; color: var(--text-main); font-weight: bold; cursor: pointer;
+  font-size: 0.85rem;
+}
+.sub-btn.active { background: #dbeafe; border-color: var(--primary-blue); color: var(--primary-blue); }
+
+.manual-content-area {
+  background: white; padding: 25px; border-radius: 12px; line-height: 1.8;
+  white-space: pre-wrap; font-size: 0.95rem; color: #1e293b;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05); min-height: 300px;
+}
+
+.cash-card { background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
+.reg-icon-title { display: flex; align-items: center; gap: 12px; }
+.icon-box { background: #ffffff; width: 40px; height: 40px; border-radius: 8px; display: flex; justify-content: center; align-items: center; color: var(--primary-blue); border: 2px solid var(--primary-blue); font-weight: bold; }
+.target-box { text-align: right; }
+.target-label { font-size: 0.7rem; color: var(--text-sub); font-weight: bold; }
+.target-val { font-size: 1.3rem; font-weight: 800; color: #1e293b; }
+.table-header { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.2fr; font-size: 0.75rem; color: var(--text-sub); font-weight: bold; padding: 0 10px 10px; text-align: center; }
+.cash-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.2fr; align-items: center; gap: 10px; margin-bottom: 10px; padding: 0 5px; }
+.denom-label { font-size: 0.9rem; font-weight: 600; color: #64748b; }
+.cash-row input { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; text-align: center; font-size: 1rem; width: 100%; box-sizing: border-box; }
+.subtotal-text { text-align: right; color: var(--text-sub); font-size: 0.9rem; }
+.divider { display: flex; align-items: center; text-align: center; color: #cbd5e1; font-size: 0.6rem; letter-spacing: 1.5px; font-weight: 800; margin: 20px 0; }
+.divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px dashed #e2e8f0; }
+.card-footer { margin-top: 15px; padding-top: 15px; border-top: 2px solid #f1f5f9; display: flex; justify-content: space-between; align-items: flex-end; }
+.f-val { font-size: 1.8rem; font-weight: 800; }
+.f-diff { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+.f-badge { padding: 3px 10px; border-radius: 12px; font-size: 0.65rem; font-weight: 800; }
+
+.section-title-row { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 10px; background: #eef; padding: 8px 10px; border-left: 5px solid #28a745; border-radius: 0 4px 4px 0; }
+h2 { font-size: 1.1rem; margin: 0; }
+
+/* --- 修正ポイント：スマホで表が崩れないように設定 --- */
+.table-wrapper { 
+  overflow-x: auto; 
+  background: white; 
+  border-radius: 8px; 
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2); 
+  margin-bottom: 20px;
+  -webkit-overflow-scrolling: touch; /* 指でスルスル動くように */
+}
+.sales-table { border-collapse: collapse; min-width: 650px; width: 100%; table-layout: fixed; }
+.sales-table th, .sales-table td { border: 1px solid #ddd; padding: 10px 5px; text-align: center; }
+.sales-table th { background-color: #f8f9fa; font-size: 0.85rem; }
+.row-label { background-color: #f8f9fa; font-weight: bold; position: sticky; left: 0; z-index: 1; }
+.sales-table input { width: 85%; padding: 8px 4px; text-align: right; border: 1px solid #ccc; border-radius: 4px; }
+.no-input { background-color: #eee; color: #999; }
+
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 20px; }
+.card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.15); text-align: center; border-top: 6px solid #ccc; }
+.card h3 { margin: 0 0 10px 0; font-size: 0.8rem; color: #666; }
+.card .val { font-size: 1.5rem; font-weight: bold; }
+.reset-trigger { padding: 4px 10px; font-size: 0.7rem; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; color: var(--text-main); font-weight: bold; }
+
+@media (max-width: 600px) {
+  .table-header, .cash-row { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 5px; font-size: 0.7rem; }
+  .cash-card { padding: 15px; } /* スマホでは余白を少し詰める */
+}
+</style>
+</head>
+<body>
+
+<div class="main-wrapper">
+  <div class="nav-tabs">
+    <button class="nav-btn active" id="btn-zaiko" onclick="showPage('zaiko')">在高計算</button>
+    <button class="nav-btn" id="btn-sales" onclick="showPage('sales')">売上・客数</button>
+    <button class="nav-btn" id="btn-manual" onclick="showPage('manual')">マニュアル</button>
+  </div>
+
+  <div id="zaiko-page" class="page active">
+    <div id="zaiko-container"></div>
+  </div>
+
+  <div id="sales-page" class="page">
+    <div class="section-title-row">
+      <h2>【1】客数入力</h2>
+      <button class="reset-trigger" onclick="resetSales('count')">リセット</button>
+    </div>
+    <div class="table-wrapper">
+      <table class="sales-table">
+        <thead><tr><th class="row-label">項目</th><th>レジ</th><th>K1</th><th>K2</th><th>K3</th><th>モバイル</th><th>合計</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">現金・券</td><td><input type="number" inputmode="numeric" class="in-cnt-cash" oninput="updateAll()"></td><td class="no-input">-</td><td class="no-input">-</td><td class="no-input">-</td><td class="no-input">-</td><td id="res-cnt-cash">0</td></tr>
+          <tr><td class="row-label">電子決済</td><td><input type="number" inputmode="numeric" class="in-cnt-cl" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-cnt-cl" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-cnt-cl" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-cnt-cl" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-cnt-cl" oninput="updateAll()"></td><td id="res-cnt-cl">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title-row">
+      <h2>【2】金額入力</h2>
+      <button class="reset-trigger" onclick="resetSales('value')">リセット</button>
+    </div>
+    <div class="table-wrapper">
+      <table class="sales-table">
+        <thead><tr><th class="row-label">項目</th><th>レジ</th><th>K1</th><th>K2</th><th>K3</th><th>モバイル</th><th>合計</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">現金</td><td><input type="number" inputmode="numeric" class="in-val-cash" oninput="updateAll()"></td><td class="no-input">-</td><td class="no-input">-</td><td class="no-input">-</td><td class="no-input">-</td><td id="res-val-cash">0</td></tr>
+          <tr><td class="row-label">電子決済</td><td><input type="number" inputmode="numeric" class="in-val-cl" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-val-cl" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-val-cl" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-val-cl" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-val-cl" oninput="updateAll()"></td><td id="res-val-cl">0</td></tr>
+          <tr><td class="row-label">商品券</td><td><input type="number" inputmode="numeric" class="in-val-gift" oninput="updateAll()"></td><td class="no-input">-</td><td class="no-input">-</td><td class="no-input">-</td><td class="no-input">-</td><td id="res-val-gift">0</td></tr>
+          <tr><td class="row-label">消費税</td><td><input type="number" inputmode="numeric" class="in-val-tax" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-val-tax" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-val-tax" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-val-tax" oninput="updateAll()"></td><td><input type="number" inputmode="numeric" class="in-val-tax" oninput="updateAll()"></td><td id="res-val-tax">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card" style="border-top-color:#007bff"><h3>客数合計</h3><div class="val"><span id="disp-total-count">0</span> 名</div></div>
+      <div class="card" style="border-top-color:#17a2b8"><h3>売上（税込）</h3><div class="val"><span id="disp-gross-sales">0</span> 円</div></div>
+      <div class="card" style="border-top-color:#6c757d"><h3>消費税合計</h3><div class="val"><span id="disp-total-tax">0</span> 円</div></div>
+      <div class="card" style="border-top-color:#d32f2f"><h3>売上（税抜）</h3><div class="val"><span id="disp-net-sales">0</span> 円</div></div>
+    </div>
+  </div>
+
+  <div id="manual-page" class="page">
+    <div class="manual-nav">
+      <button class="sub-btn" id="btn-sub-kaiten" onclick="showManual('kaiten')">開店</button>
+      <button class="sub-btn" id="btn-sub-shift" onclick="showManual('shift')">シフコン</button>
+      <button class="sub-btn active" id="btn-sub-shime" onclick="showManual('shime')">締め作業</button>
+    </div>
+    <div id="manual-display" class="manual-content-area"></div>
+  </div>
+</div>
+
+<script>
+// --- ロジックも全て元通り ---
+const manualData = {
+  kaiten: `準備中`,
+  shift: `準備中`,
+  shime: `
+・キオスク
+1.  販売画面まで進み上の方の右→左→真ん中をタップ
+2.  暗証番号は今日の日付/月（ex. 12月31日→3112）
+3.  業務終了　
+4.  レシートを取る（日計表は捨ててもOK）
+　1番奥は20:45くらいに締めてOK
+
+・モバイル
+1. モバイルの廃棄があれば生産廃棄
+　⚠️モバイル以外の廃棄は入力×
+2. 閉じる→準備金クローズ→終了
+
+・レジ
+1.  販売loss→生産廃棄
+　⚠️シーザー忘れずに
+2. 販売終了 →準備金クローズ
+3.  レジ金を詰めて8万にする
+（ポーチの中のお金は含めない）
+12万の方は1万円がいらないので千円に両替。残ったレジ金を打ち込む。過不足マイナス→ポーチの中から調整。過不足プラス→ポーチの中に入れる。
+4.  商品券の枚数確認
+
+・レジ締め後
+①タニヤにレシートをFAXで送る。
+FAX→履歴→FAX送信
+（この時に音楽止めると👍）
+②売上日報書く
+※lossした分は除く
+③売上日報と金額確認
+下の Chrome→BKJHPOS→MalIPro
+→売上管理→ログイン→マイメニュー
+→時間帯売上実績→純売上確認
+→売上管理→時間帯毎の売上実績→照会
+→総売上1番上の売上実績→照会
+④ 日報入力
+Chrome→MallPro→ログイン
+→売上管理→日報
+入力入金のお金＝現金売上
+⑤ ウエスト入力
+マイメニュー→ウエスト廃棄
+→クローズ→左上
+F3055→照会→入力→保存
+⑥ クローズ作業
+マイメニュー→クローズ作業
+赤が緑に変わればOK
+1.5.6.7はやる。2.4.3はやらなくてOK。
+1、入庫確定ボタン押す
+6、照会→標準在庫適用→インベントリ確定
+7、POS総額→保存 →店舗クローズ
+最後に日付が表示されたら OK
+
+
+
+・できればやること
+コンディメントストックカイド印刷
+コンディメントストックカイド→セールスデー夕回収→ストックガイド印刷
+店舗時間管理表印刷
+ウエスト表印刷
+
+水色の袋には売上日報と商品券
+⚠️日報にレシート貼り付け
+
+・最後確認
+1.  巻き取り
+2.  ブロイラーのガス
+3.  音楽
+4.  バンズ焼く機械オフ
+5.  ボードのヒーターオフ
+6.  PHUヒーターオフ
+7.  ヒートシューターオフ
+8.  油の電源オフ
+9.  オレンジファンの機械、TakeOut機械、お湯機械、ソフトクリーム機械、レジ
+10. パソコンシャットダウン
+11. 電気左半分全部消す。事務所の電気も確認
+12. 暖房
+13. お店の出入口の鍵が閉まってるか確認
+14. お店の裏の鍵を閉める
+
+
+・入金
+1.  機械にカード通す
+2.  お金入れる
+3.  売上をノートにコピー
+4.  金額確認
+5.  青の袋に日報と商品券を入れて投函
+6.  ノートは引き出しに入れる
+
+
+・電話対応
+口座振込
+口座名・口座番号・名義人
+
+`
+};
+
+function showManual(type) {
+  document.querySelectorAll('.sub-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById('btn-sub-' + type).classList.add('active');
+  document.getElementById('manual-display').innerText = manualData[type];
+}
+
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(p + '-page').classList.add('active');
+  document.getElementById('btn-' + p).classList.add('active');
+  if(p === 'manual') showManual('shime');
+}
+
+const denominations = [
+  { val: 10000, label: "1万円札", type: "note", rollQty: 10 },
+  { val: 5000,  label: "5千円札",  type: "note", rollQty: 10 },
+  { val: 2000,  label: "2千円札",  type: "note", rollQty: 10 },
+  { val: 1000,  label: "千円札",  type: "note", rollQty: 10 },
+  { val: 500,   label: "500円硬貨",    type: "coin", rollQty: 50 },
+  { val: 100,   label: "100円硬貨",    type: "coin", rollQty: 50 },
+  { val: 50,    label: "50円硬貨",     type: "coin", rollQty: 50 },
+  { val: 10,    label: "10円硬貨",     type: "coin", rollQty: 50 },
+  { val: 5,     label: "5円硬貨",      type: "coin", rollQty: 50 },
+  { val: 1,     label: "1円硬貨",      type: "coin", rollQty: 50 }
+];
+const zaikoSections = [{ id: "A", target: 80000 }, { id: "B", target: 120000 }];
+
+function initZaiko() {
+  const container = document.getElementById('zaiko-container');
+  zaikoSections.forEach(sec => {
+    const card = document.createElement('div'); card.className = 'cash-card';
+    card.innerHTML = `<div class="card-header"><div class="reg-icon-title"><div class="icon-box">${sec.id}</div><button class="reset-trigger" onclick="resetZaiko('${sec.id}')">リセット</button></div><div class="target-box"><div class="target-label">目標残高</div><div class="target-val">¥${sec.target.toLocaleString()}</div></div></div><div class="table-header"><div>金種</div><div>束 / 本</div><div>枚</div><div style="text-align:right">小計</div></div><div id="list-${sec.id}"></div><div class="card-footer"><div class="footer-left"><div class="f-label">合計残高</div><div class="f-val">¥ <span id="total-${sec.id}">0</span></div></div><div class="footer-right"><div class="f-diff" id="diff-${sec.id}">0 円</div><span class="f-badge" id="badge-${sec.id}">-</span></div></div>`;
+    container.appendChild(card);
+    const list = document.getElementById(`list-${sec.id}`);
+    let coinDiv = false;
+    denominations.forEach((d, i) => {
+      if (d.type === 'coin' && !coinDiv) { list.appendChild(Object.assign(document.createElement('div'), {className:'divider'})); coinDiv = true; }
+      const row = document.createElement('div'); row.className = 'cash-row';
+      row.innerHTML = `<div class="denom-label">${d.label}</div><input type="number" inputmode="numeric" id="roll-${sec.id}-${i}" placeholder="0" class="input-${sec.id}" oninput="calcZaiko()"><input type="number" inputmode="numeric" id="single-${sec.id}-${i}" placeholder="0" class="input-${sec.id}" oninput="calcZaiko()"><div class="subtotal-text"><span id="sub-${sec.id}-${i}">0</span></div>`;
+      list.appendChild(row);
+    });
+  });
+  calcZaiko();
+}
+
+function resetZaiko(id) { if(confirm('リセットしますか？')) { document.querySelectorAll('.input-' + id).forEach(el => el.value = ''); calcZaiko(); } }
+function resetSales(type) { if(confirm('リセットしますか？')) { const sel = type === 'count' ? '[class^="in-cnt-"]' : '[class^="in-val-"]'; document.querySelectorAll(sel).forEach(el => el.value = ''); updateAll(); } }
+
+function calcZaiko() {
+  zaikoSections.forEach(sec => {
+    let total = 0;
+    denominations.forEach((d, i) => {
+      const r = parseInt(document.getElementById(`roll-${sec.id}-${i}`).value) || 0, s = parseInt(document.getElementById(`single-${sec.id}-${i}`).value) || 0;
+      const sub = (r * d.rollQty * d.val) + (s * d.val);
+      document.getElementById(`sub-${sec.id}-${i}`).innerText = sub.toLocaleString();
+      total += sub;
+    });
+    document.getElementById(`total-${sec.id}`).innerText = total.toLocaleString();
+    const diff = total - sec.target, dEl = document.getElementById(`diff-${sec.id}`), b = document.getElementById(`badge-${sec.id}`);
+    dEl.innerText = `${(diff > 0 ? "+" : "")}${diff.toLocaleString()} 円`;
+    if (diff === 0) { dEl.style.color = "var(--success-green)"; b.innerText = "適正"; b.style.color = "var(--success-green)"; b.style.background = "#dcfce7"; }
+    else if (diff > 0) { dEl.style.color = "var(--warning-orange)"; b.innerText = "過剰"; b.style.color = "var(--warning-orange)"; b.style.background = "#fffbeb"; }
+    else { dEl.style.color = "var(--danger-red)"; b.innerText = "不足"; b.style.color = "var(--danger-red)"; b.style.background = "#ffe4e6"; }
+  });
+}
+
+function updateAll() {
+  const getSum = (cls) => Array.from(document.getElementsByClassName(cls)).reduce((a, b) => a + (parseFloat(b.value) || 0), 0);
+  const cntCash = getSum('in-cnt-cash'), cntCless = getSum('in-cnt-cl');
+  document.getElementById('res-cnt-cash').innerText = cntCash.toLocaleString();
+  document.getElementById('res-cnt-cl').innerText = cntCless.toLocaleString();
+  document.getElementById('disp-total-count').innerText = (cntCash + cntCless).toLocaleString();
+  const valCash = getSum('in-val-cash'), valCless = getSum('in-val-cl'), valGift = getSum('in-val-gift'), valTax = getSum('in-val-tax');
+  document.getElementById('res-val-cash').innerText = valCash.toLocaleString();
+  document.getElementById('res-val-cl').innerText = valCless.toLocaleString();
+  document.getElementById('res-val-gift').innerText = valGift.toLocaleString();
+  document.getElementById('res-val-tax').innerText = valTax.toLocaleString();
+  const grandTotal = valCash + valCless + valGift;
+  document.getElementById('disp-gross-sales').innerText = grandTotal.toLocaleString();
+  document.getElementById('disp-total-tax').innerText = valTax.toLocaleString();
+  document.getElementById('disp-net-sales').innerText = (grandTotal - valTax).toLocaleString();
+}
+
+initZaiko();
+</script>
+</body>
+</html>
